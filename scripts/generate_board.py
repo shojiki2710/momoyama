@@ -93,6 +93,15 @@ SECOND_TEAM_CAMPAIGN_KEYWORD = "Second-Team"
 SECOND_TEAM_RAW_AG_NAME = "２軍"
 SECOND_TEAM_DISPLAY_AG = "２軍"  # matches the real Google Ads AG name exactly (2026-08-20, per ふなとさん)
 
+# Labels that have their OWN asset group inside the Second-Team campaign. shopping_performance_view
+# has no asset-group dimension, so Second-Team spend is bucketed by campaign and lands in ２軍 by
+# default; for these labels it is routed to that label's own column instead (by the product's
+# CURRENT custom_label_0, like every other label-based column on the board). Added 2026-12-11:
+# without this the クリスマスプレゼント column never appeared even with real spend, and its
+# products' cost inflated ２軍's cards. Keep the label here after the season ends (the AG just
+# shows as 停止中) -- removing it would fold the season's history back into ２軍.
+SECOND_TEAM_OWN_AG_LABELS = {"christmas"}
+
 # Display-only text shown as a solo (no real LG split) raw AG's own "LG：" line on the board
 # (2026-09-07, per ふなとさん: showing the real LG name there, not a blank placeholder, reads more
 # clearly). ２軍's live listing-group-filter is a catch-all that excludes anything already claimed
@@ -972,7 +981,7 @@ def build_products(product_labels, performance, date_list, targeting_index):
         info = product_labels.get(item_id)
         if not info:
             continue
-        if bucket == "second_team":
+        if bucket == "second_team" and info["label"] not in SECOND_TEAM_OWN_AG_LABELS:
             display_ag = SECOND_TEAM_DISPLAY_AG
         elif info["label"] in LABEL_TO_DISPLAY_AG:
             display_ag = LABEL_TO_DISPLAY_AG[info["label"]]
